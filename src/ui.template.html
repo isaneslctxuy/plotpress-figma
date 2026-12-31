@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  :root {
+    --paper: #FBF9F4;
+    --surface: #F4F1EB;
+    --ink: #1A1C1A;
+    --ink-soft: #4A504C;
+    --muted: #78807A;
+    --line: rgba(26, 28, 26, 0.13);
+    --accent: #823B2A;
+    --forest: #2B463C;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Inter", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 12.5px;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .bar {
+    height: 48px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; }
+  .seal {
+    width: 26px; height: 26px; border-radius: 4px; background: var(--accent); color: var(--paper);
+    font-family: Georgia, serif; font-size: 11px; font-weight: 700; display: grid; place-items: center;
+  }
+  .b-title { font-weight: 700; font-size: 13.5px; }
+  .b-sub { font-size: 10.5px; color: var(--muted); }
+  .presets { display: flex; gap: 5px; overflow-x: auto; }
+  .p-chip {
+    background: var(--paper); border: 1px solid var(--line); color: var(--ink-soft);
+    padding: 4px 8px; border-radius: 5px; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .p-chip.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .main { flex: 1; display: grid; grid-template-columns: 310px 1fr; min-height: 0; }
+  .side {
+    background: var(--surface); border-right: 1px solid var(--line); padding: 10px;
+    overflow-y: auto; display: flex; flex-direction: column; gap: 9px;
+  }
+  .box { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+  .box-hd { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .themes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .t-btn {
+    border: 1px solid var(--line); border-radius: 5px; padding: 6px 8px; background: var(--paper);
+    cursor: pointer; text-align: left;
+  }
+  .t-btn.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: #fff; }
+  .sws { display: flex; gap: 3px; margin-bottom: 4px; }
+  .sw { width: 11px; height: 11px; border-radius: 2px; border: 1px solid rgba(0,0,0,.1); }
+  .tl { font-size: 11px; font-weight: 700; color: var(--ink); }
+  .types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .ct-btn {
+    padding: 5px 4px; border-radius: 4px; border: 1px solid var(--line); background: var(--surface);
+    color: var(--ink-soft); font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .ct-btn.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .fld { display: flex; flex-direction: column; gap: 3px; margin-bottom: 6px; }
+  .fld:last-child { margin-bottom: 0; }
+  .fld span { font-size: 10.5px; color: var(--ink-soft); font-weight: 600; }
+  input[type="text"], select, textarea {
+    width: 100%; padding: 5px 8px; border: 1px solid var(--line); border-radius: 4px;
+    background: #fff; color: var(--ink); font-size: 11.5px; font-family: inherit;
+  }
+  textarea { font-family: Consolas, monospace; font-size: 11px; line-height: 1.4; resize: vertical; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .chks { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px; font-size: 11px; color: var(--ink-soft); }
+  .chks label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+  .stage-col { display: flex; flex-direction: column; background: #EAE7DF; min-width: 0; }
+  .resync-banner {
+    background: #E8F3F0; border-bottom: 1px solid rgba(43,70,60,.2); color: var(--forest);
+    padding: 6px 14px; font-size: 11.5px; font-weight: 600; display: flex; justify-content: space-between; align-items: center;
+  }
+  .resync-banner[hidden] { display: none; }
+  .preview {
+    flex: 1; padding: 16px; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .svg-card {
+    max-width: 100%; max-height: 100%; box-shadow: 0 12px 32px rgba(0,0,0,.13); background: #fff; border-radius: 4px; overflow: hidden;
+  }
+  .svg-card svg { display: block; max-width: 100%; max-height: 460px; width: auto; height: auto; }
+  .foot {
+    background: var(--paper); border-top: 1px solid var(--line); padding: 10px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .foot-l { display: flex; gap: 8px; align-items: center; }
+  .btn {
+    padding: 7px 12px; border-radius: 5px; font-size: 12px; font-weight: 700; cursor: pointer;
+    border: 1px solid transparent; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn-ink { background: var(--ink); color: var(--paper); }
+  .btn-accent { background: var(--accent); color: var(--paper); }
+  .btn-ghost { background: var(--paper); border-color: var(--line); color: var(--ink); }
+  .pro-pill { font-size: 9.5px; background: rgba(130,59,42,.12); color: var(--accent); padding: 1px 4px; border-radius: 3px; }
+  .modal { position: fixed; inset: 0; background: rgba(26,28,26,.48); display: grid; place-items: center; z-index: 50; }
+  .modal[hidden] { display: none; }
+  .m-card { width: 390px; background: var(--paper); border-radius: 8px; padding: 18px; border: 1px solid var(--line); }
+  .m-card h3 { font-size: 15px; margin-bottom: 8px; }
+  .m-card p { font-size: 12px; color: var(--ink-soft); margin-bottom: 12px; line-height: 1.5; }
+  .m-msg { min-height: 18px; font-size: 11.5px; color: var(--accent); margin: 6px 0 10px; font-weight: 600; }
+  .m-act { display: flex; justify-content: flex-end; gap: 8px; }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <div class="brand">
+      <div class="seal">墨谱</div>
+      <div>
+        <div class="b-title">PlotPress for Figma</div>
+        <div class="b-sub">Editable Native Vectors · 6 Editorial Systems</div>
+      </div>
+    </div>
+    <div class="presets" id="presets"></div>
+    <button class="btn btn-ghost" id="btnProModal">Unlock Pro ($29)</button>
+  </div>
+
+  <div class="main">
+    <aside class="side">
+      <div class="box">
+        <div class="box-hd"><span>1. Aesthetic System</span></div>
+        <div class="themes" id="themes"></div>
+      </div>
+      <div class="box">
+        <div class="box-hd"><span>2. Chart Engine</span></div>
+        <div class="types" id="types">
+          <button class="ct-btn active" data-t="line_area">Line+Band</button>
+          <button class="ct-btn" data-t="dumbbell">Dumbbell</button>
+          <button class="ct-btn" data-t="ranked_bar">Ranked Bar</button>
+          <button class="ct-btn" data-t="grouped_bar">Grouped</button>
+          <button class="ct-btn" data-t="slope">Slopegraph</button>
+        </div>
+        <div class="row2" style="margin-top:8px;">
+          <label class="fld"><span>Ratio</span>
+            <select id="selRatio">
+              <option value="16:9">16:9 Slides</option>
+              <option value="4:3">4:3 Report</option>
+              <option value="3:4">3:4 Card</option>
+              <option value="1:1">1:1 Square</option>
+            </select>
+          </label>
+          <label class="fld"><span>Seal (2字)</span><input type="text" id="inpSeal" maxlength="2" value="墨谱" /></label>
+        </div>
+        <div class="chks">
+          <label><input type="checkbox" id="chkBand" checked /> Mean ±1σ Band</label>
+          <label><input type="checkbox" id="chkTrend" checked /> OLS Trend (R²)</label>
+          <label><input type="checkbox" id="chkLbl" checked /> Direct Labels</label>
+          <label><input type="checkbox" id="chkSort" checked /> Auto-Sort Bars</label>
+        </div>
+      </div>
+      <div class="box">
+        <div class="box-hd"><span>3. Copy &amp; Units</span></div>
+        <label class="fld"><span>Title</span><input type="text" id="inpTitle" /></label>
+        <label class="fld"><span>Subtitle</span><input type="text" id="inpSub" /></label>
+        <div class="row2">
+          <label class="fld"><span>Prefix</span><input type="text" id="inpPre" /></label>
+          <label class="fld"><span>Suffix</span><input type="text" id="inpSuf" /></label>
+        </div>
+        <label class="fld"><span>Source</span><input type="text" id="inpSrc" /></label>
+      </div>
+      <div class="box">
+        <div class="box-hd"><span>4. CSV / TSV / JSON</span></div>
+        <textarea id="txtCsv" rows="6" spellcheck="false"></textarea>
+      </div>
+    </aside>
+
+    <section class="stage-col">
+      <div class="resync-banner" id="resyncBanner" hidden>
+        <span id="resyncLabel">Selected existing PlotPress chart — edit data &amp; update in place!</span>
+        <button class="btn btn-ink" id="btnUpdateInPlace" style="padding:4px 10px;font-size:11px;">Update In Place</button>
+      </div>
+      <div class="preview"><div class="svg-card" id="svgHost"></div></div>
+      <div class="foot">
+        <div class="foot-l">
+          <button class="btn btn-accent" id="btnInsert">Insert Editable Vector Chart</button>
+          <button class="btn btn-ghost" id="btnSyncStyles">Sync Color Styles <span class="pro-pill">PRO</span></button>
+        </div>
+        <span style="font-size:11px;color:var(--forest);font-weight:600;" id="statusTxt">100% Native Vectors</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal" id="proModal" hidden>
+    <div class="m-card">
+      <h3>Unlock PlotPress Studio Pro ($29 One-Time)</h3>
+      <p>One lifetime key unlocks <strong>both PlotPress Web Studio &amp; PlotPress for Figma</strong>: removes corner mark, unlocks in-place data Re-Sync, and syncs all 6 publication palettes to Figma Local Paint Styles.</p>
+      <label class="fld"><span>Creem License Key</span><input type="text" id="inpKey" placeholder="Paste Creem license key..." /></label>
+      <div class="m-msg" id="mMsg"></div>
+      <div class="m-act">
+        <a class="btn btn-accent" href="https://www.creem.io/product/prod_4UiHzJjSA6nPug7ay5IAEQ" target="_blank" rel="noopener">Buy Pro ($29) ↗</a>
+        <button class="btn btn-ink" id="btnVerify">Activate</button>
+        <button class="btn btn-ghost" id="btnCloseM">Close</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/*__PLOTPRESS_ENGINE_BUNDLE__*/
+
+const VERIFY_URL = 'https://citeready.crismon.studio/api/license/verify';
+const state = {
+  presetKey: 'guofeng_ai_cost',
+  themeId: 'guofeng_moyun',
+  chartType: 'line_area',
+  aspectRatio: '16:9',
+  kicker: '', title: '', subtitle: '', source: '',
+  unitPrefix: '', unitSuffix: '', sealText: '墨谱',
+  showRefBand: true, showTrendline: true, showDataLabels: true, sortBars: true,
+  rawData: '', isPro: false, selectedNodeId: null, lastSvg: ''
+};
+const $ = (id) => document.getElementById(id);
+
+function renderPresets() {
+  const host = $('presets');
+  host.innerHTML = '';
+  for (const [k, p] of Object.entries(PRESETS)) {
+    const b = document.createElement('button');
+    b.className = 'p-chip';
+    b.dataset.k = k;
+    b.textContent = p.label.split('·')[0].trim();
+    b.onclick = () => applyPreset(k);
+    host.appendChild(b);
+  }
+}
+
+function renderThemes() {
+  const host = $('themes');
+  host.innerHTML = '';
+  for (const t of Object.values(THEMES)) {
+    const b = document.createElement('button');
+    b.className = 't-btn';
+    b.dataset.id = t.id;
+    const sws = [t.bg, t.series[0], t.series[1], t.series[2]].map((c) => '<span class="sw" style="background:' + c + '"></span>').join('');
+    b.innerHTML = '<div class="sws">' + sws + '</div><div class="tl">' + t.shortName + '</div>';
+    b.onclick = () => { state.themeId = t.id; if (t.isGuofeng && t.sealText) { state.sealText = t.sealText; $('inpSeal').value = t.sealText; } syncBtns(); draw(); };
+    host.appendChild(b);
+  }
+}
+
+function applyPreset(k) {
+  const p = PRESETS[k];
+  if (!p) return;
+  Object.assign(state, {
+    presetKey: k, themeId: p.themeId, chartType: p.chartType, aspectRatio: p.aspectRatio,
+    kicker: p.kicker, title: p.title, subtitle: p.subtitle, source: p.source,
+    unitPrefix: p.unitPrefix, unitSuffix: p.unitSuffix, sealText: p.sealText || '墨谱',
+    showRefBand: p.showRefBand, showTrendline: p.showTrendline, rawData: p.csv
+  });
+  syncInputs(); syncBtns(); draw();
+}
+
+function syncInputs() {
+  $('selRatio').value = state.aspectRatio;
+  $('inpSeal').value = state.sealText;
+  $('inpTitle').value = state.title;
+  $('inpSub').value = state.subtitle;
+  $('inpPre').value = state.unitPrefix;
+  $('inpSuf').value = state.unitSuffix;
+  $('inpSrc').value = state.source;
+  $('txtCsv').value = state.rawData;
+  $('chkBand').checked = state.showRefBand;
+  $('chkTrend').checked = state.showTrendline;
+  $('chkLbl').checked = state.showDataLabels;
+  $('chkSort').checked = state.sortBars;
+}
+
+function syncBtns() {
+  document.querySelectorAll('.p-chip').forEach((b) => b.classList.toggle('active', b.dataset.k === state.presetKey));
+  document.querySelectorAll('.t-btn').forEach((b) => b.classList.toggle('active', b.dataset.id === state.themeId));
+  document.querySelectorAll('.ct-btn').forEach((b) => b.classList.toggle('active', b.dataset.t === state.chartType));
+}
+
+function draw() {
+  const parsed = parseTabularText(state.rawData);
+  const ds = buildChartDataset(parsed.headers, parsed.rows);
+  state.lastSvg = renderChartSvg(ds, state);
+  $('svgHost').innerHTML = state.lastSvg;
+}
+
+function exportSpec() {
+  return {
+    themeId: state.themeId, chartType: state.chartType, aspectRatio: state.aspectRatio,
+    kicker: state.kicker, title: state.title, subtitle: state.subtitle, source: state.source,
+    unitPrefix: state.unitPrefix, unitSuffix: state.unitSuffix, sealText: state.sealText,
+    showRefBand: state.showRefBand, showTrendline: state.showTrendline,
+    showDataLabels: state.showDataLabels, sortBars: state.sortBars, rawData: state.rawData
+  };
+}
+
+function updateProUi() {
+  if (state.isPro) {
+    $('btnProModal').textContent = '★ Pro Active';
+    document.querySelectorAll('.pro-pill').forEach((p) => { p.style.display = 'none'; });
+  }
+}
+
+document.querySelectorAll('.ct-btn').forEach((b) => {
+  b.onclick = () => { state.chartType = b.dataset.t; syncBtns(); draw(); };
+});
+[['selRatio','aspectRatio',0],['inpSeal','sealText',0],['inpTitle','title',0],['inpSub','subtitle',0],['inpPre','unitPrefix',0],['inpSuf','unitSuffix',0],['inpSrc','source',0],['txtCsv','rawData',0],['chkBand','showRefBand',1],['chkTrend','showTrendline',1],['chkLbl','showDataLabels',1],['chkSort','sortBars',1]]
+  .forEach(([id, key, isB]) => {
+    $(id).addEventListener(isB ? 'change' : 'input', (e) => { state[key] = isB ? e.target.checked : e.target.value; draw(); });
+  });
+
+$('btnInsert').onclick = () => {
+  parent.postMessage({ pluginMessage: { type: 'INSERT_CHART', svg: state.lastSvg, title: state.title, spec: exportSpec() } }, '*');
+};
+
+$('btnUpdateInPlace').onclick = () => {
+  if (!state.isPro) { $('proModal').hidden = false; return; }
+  parent.postMessage({ pluginMessage: { type: 'UPDATE_CHART', targetNodeId: state.selectedNodeId, svg: state.lastSvg, title: state.title, spec: exportSpec() } }, '*');
+};
+
+$('btnSyncStyles').onclick = () => {
+  if (!state.isPro) { $('proModal').hidden = false; return; }
+  const t = getTheme(state.themeId);
+  const swatches = [
+    { name: 'Background', hex: t.bg },
+    { name: 'Surface', hex: t.surface },
+    { name: 'Ink', hex: t.ink },
+    { name: 'Accent', hex: t.accent },
+    ...t.series.slice(0, 4).map((hex, i) => ({ name: 'Series ' + (i + 1), hex }))
+  ];
+  parent.postMessage({ pluginMessage: { type: 'SYNC_STYLES', themeName: t.shortName, swatches } }, '*');
+};
+
+$('btnProModal').onclick = () => { $('proModal').hidden = false; };
+$('btnCloseM').onclick = () => { $('proModal').hidden = true; };
+$('btnVerify').onclick = async () => {
+  const key = $('inpKey').value.trim();
+  if (key.length < 8) { $('mMsg').textContent = 'Enter a valid Creem license key.'; return; }
+  $('mMsg').textContent = 'Verifying...';
+  try {
+    const r = await fetch(VERIFY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, instanceName: 'plotpress-figma', product: 'plotpress' }) });
+    const d = await r.json();
+    if (d.valid || d.status === 'active') {
+      state.isPro = true; updateProUi(); draw();
+      parent.postMessage({ pluginMessage: { type: 'SAVE_LICENSE', key } }, '*');
+      $('mMsg').textContent = 'Activated!';
+      setTimeout(() => { $('proModal').hidden = true; }, 700);
+    } else {
+      $('mMsg').textContent = d.error || 'Invalid license key.';
+    }
+  } catch (err) {
+    $('mMsg').textContent = 'Network error: ' + err.message;
+  }
+};
+
+window.onmessage = (event) => {
+  const msg = event.data && event.data.pluginMessage;
+  if (!msg) return;
+  if (msg.type === 'INIT_STATE') {
+    state.isPro = Boolean(msg.isPro);
+    if (msg.licenseKey) $('inpKey').value = msg.licenseKey;
+    updateProUi();
+    handleSelectionSpec(msg.selectedSpec);
+    draw();
+  } else if (msg.type === 'SELECTION_SPEC') {
+    handleSelectionSpec(msg.selectedSpec);
+  }
+};
+
+function handleSelectionSpec(sel) {
+  if (sel && sel.spec) {
+    state.selectedNodeId = sel.nodeId;
+    Object.assign(state, sel.spec);
+    syncInputs(); syncBtns(); draw();
+    $('resyncLabel').textContent = 'Selected "' + sel.nodeName + '" — edit & click Update In Place';
+    $('resyncBanner').hidden = false;
+  } else {
+    state.selectedNodeId = null;
+    $('resyncBanner').hidden = true;
+  }
+}
+
+renderPresets(); renderThemes(); applyPreset('guofeng_ai_cost');
+</script>
+</body>
+</html>
