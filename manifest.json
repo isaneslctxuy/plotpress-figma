@@ -1,0 +1,19 @@
+{
+  "name": "PlotPress Studio — Publication Charts & Editorial Data Viz",
+  "id": "plotpress-studio-vector-charts",
+  "api": "1.0.0",
+  "main": "dist/code.js",
+  "ui": "dist/ui.html",
+  "editorType": [
+    "figma",
+    "figjam",
+    "slides"
+  ],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": [
+      "https://citeready.crismon.studio"
+    ],
+    "reasoning": "Verifies optional PlotPress Studio Pro license keys. All chart parsing and vector rendering run 100% locally offline."
+  }
+}
