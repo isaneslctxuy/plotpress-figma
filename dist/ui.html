@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  :root {
+    --paper: #FBF9F4;
+    --surface: #F4F1EB;
+    --ink: #1A1C1A;
+    --ink-soft: #4A504C;
+    --muted: #78807A;
+    --line: rgba(26, 28, 26, 0.13);
+    --accent: #823B2A;
+    --forest: #2B463C;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Inter", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 12.5px;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .bar {
+    height: 48px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; }
+  .seal {
+    width: 26px; height: 26px; border-radius: 4px; background: var(--accent); color: var(--paper);
+    font-family: Georgia, serif; font-size: 11px; font-weight: 700; display: grid; place-items: center;
+  }
+  .b-title { font-weight: 700; font-size: 13.5px; }
+  .b-sub { font-size: 10.5px; color: var(--muted); }
+  .presets { display: flex; gap: 5px; overflow-x: auto; }
+  .p-chip {
+    background: var(--paper); border: 1px solid var(--line); color: var(--ink-soft);
+    padding: 4px 8px; border-radius: 5px; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .p-chip.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .main { flex: 1; display: grid; grid-template-columns: 310px 1fr; min-height: 0; }
+  .side {
+    background: var(--surface); border-right: 1px solid var(--line); padding: 10px;
+    overflow-y: auto; display: flex; flex-direction: column; gap: 9px;
+  }
+  .box { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+  .box-hd { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .themes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .t-btn {
+    border: 1px solid var(--line); border-radius: 5px; padding: 6px 8px; background: var(--paper);
+    cursor: pointer; text-align: left;
+  }
+  .t-btn.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: #fff; }
+  .sws { display: flex; gap: 3px; margin-bottom: 4px; }
+  .sw { width: 11px; height: 11px; border-radius: 2px; border: 1px solid rgba(0,0,0,.1); }
+  .tl { font-size: 11px; font-weight: 700; color: var(--ink); }
+  .types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .ct-btn {
+    padding: 5px 4px; border-radius: 4px; border: 1px solid var(--line); background: var(--surface);
+    color: var(--ink-soft); font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .ct-btn.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .fld { display: flex; flex-direction: column; gap: 3px; margin-bottom: 6px; }
+  .fld:last-child { margin-bottom: 0; }
+  .fld span { font-size: 10.5px; color: var(--ink-soft); font-weight: 600; }
+  input[type="text"], select, textarea {
+    width: 100%; padding: 5px 8px; border: 1px solid var(--line); border-radius: 4px;
+    background: #fff; color: var(--ink); font-size: 11.5px; font-family: inherit;
+  }
+  textarea { font-family: Consolas, monospace; font-size: 11px; line-height: 1.4; resize: vertical; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .chks { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px; font-size: 11px; color: var(--ink-soft); }
+  .chks label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+  .stage-col { display: flex; flex-direction: column; background: #EAE7DF; min-width: 0; }
+  .resync-banner {
+    background: #E8F3F0; border-bottom: 1px solid rgba(43,70,60,.2); color: var(--forest);
+    padding: 6px 14px; font-size: 11.5px; font-weight: 600; display: flex; justify-content: space-between; align-items: center;
+  }
+  .resync-banner[hidden] { display: none; }
+  .preview {
+    flex: 1; padding: 16px; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .svg-card {
+    max-width: 100%; max-height: 100%; box-shadow: 0 12px 32px rgba(0,0,0,.13); background: #fff; border-radius: 4px; overflow: hidden;
+  }
+  .svg-card svg { display: block; max-width: 100%; max-height: 460px; width: auto; height: auto; }
+  .foot {
+    background: var(--paper); border-top: 1px solid var(--line); padding: 10px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .foot-l { display: flex; gap: 8px; align-items: center; }
+  .btn {
+    padding: 7px 12px; border-radius: 5px; font-size: 12px; font-weight: 700; cursor: pointer;
+    border: 1px solid transparent; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn-ink { background: var(--ink); color: var(--paper); }
+  .btn-accent { background: var(--accent); color: var(--paper); }
+  .btn-ghost { background: var(--paper); border-color: var(--line); color: var(--ink); }
+  .pro-pill { font-size: 9.5px; background: rgba(130,59,42,.12); color: var(--accent); padding: 1px 4px; border-radius: 3px; }
+  .modal { position: fixed; inset: 0; background: rgba(26,28,26,.48); display: grid; place-items: center; z-index: 50; }
+  .modal[hidden] { display: none; }
+  .m-card { width: 390px; background: var(--paper); border-radius: 8px; padding: 18px; border: 1px solid var(--line); }
+  .m-card h3 { font-size: 15px; margin-bottom: 8px; }
+  .m-card p { font-size: 12px; color: var(--ink-soft); margin-bottom: 12px; line-height: 1.5; }
+  .m-msg { min-height: 18px; font-size: 11.5px; color: var(--accent); margin: 6px 0 10px; font-weight: 600; }
+  .m-act { display: flex; justify-content: flex-end; gap: 8px; }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <div class="brand">
+      <div class="seal">墨谱</div>
+      <div>
+        <div class="b-title">PlotPress for Figma</div>
+        <div class="b-sub">Editable Native Vectors · 6 Editorial Systems</div>
+      </div>
+    </div>
+    <div class="presets" id="presets"></div>
+    <button class="btn btn-ghost" id="btnProModal">Unlock Pro ($29)</button>
+  </div>
+
+  <div class="main">
+    <aside class="side">
+      <div class="box">
+        <div class="box-hd"><span>1. Aesthetic System</span></div>
+        <div class="themes" id="themes"></div>
+      </div>
+      <div class="box">
+        <div class="box-hd"><span>2. Chart Engine</span></div>
+        <div class="types" id="types">
+          <button class="ct-btn active" data-t="line_area">Line+Band</button>
+          <button class="ct-btn" data-t="dumbbell">Dumbbell</button>
+          <button class="ct-btn" data-t="ranked_bar">Ranked Bar</button>
+          <button class="ct-btn" data-t="grouped_bar">Grouped</button>
+          <button class="ct-btn" data-t="slope">Slopegraph</button>
+        </div>
+        <div class="row2" style="margin-top:8px;">
+          <label class="fld"><span>Ratio</span>
+            <select id="selRatio">
+              <option value="16:9">16:9 Slides</option>
+              <option value="4:3">4:3 Report</option>
+              <option value="3:4">3:4 Card</option>
+              <option value="1:1">1:1 Square</option>
+            </select>
+          </label>
+          <label class="fld"><span>Seal (2字)</span><input type="text" id="inpSeal" maxlength="2" value="墨谱" /></label>
+        </div>
+        <div class="chks">
+          <label><input type="checkbox" id="chkBand" checked /> Mean ±1σ Band</label>
+          <label><input type="checkbox" id="chkTrend" checked /> OLS Trend (R²)</label>
+          <label><input type="checkbox" id="chkLbl" checked /> Direct Labels</label>
+          <label><input type="checkbox" id="chkSort" checked /> Auto-Sort Bars</label>
+        </div>
+      </div>
+      <div class="box">
+        <div class="box-hd"><span>3. Copy &amp; Units</span></div>
+        <label class="fld"><span>Title</span><input type="text" id="inpTitle" /></label>
+        <label class="fld"><span>Subtitle</span><input type="text" id="inpSub" /></label>
+        <div class="row2">
+          <label class="fld"><span>Prefix</span><input type="text" id="inpPre" /></label>
+          <label class="fld"><span>Suffix</span><input type="text" id="inpSuf" /></label>
+        </div>
+        <label class="fld"><span>Source</span><input type="text" id="inpSrc" /></label>
+      </div>
+      <div class="box">
+        <div class="box-hd"><span>4. CSV / TSV / JSON</span></div>
+        <textarea id="txtCsv" rows="6" spellcheck="false"></textarea>
+      </div>
+    </aside>
+
+    <section class="stage-col">
+      <div class="resync-banner" id="resyncBanner" hidden>
+        <span id="resyncLabel">Selected existing PlotPress chart — edit data &amp; update in place!</span>
+        <button class="btn btn-ink" id="btnUpdateInPlace" style="padding:4px 10px;font-size:11px;">Update In Place</button>
+      </div>
+      <div class="preview"><div class="svg-card" id="svgHost"></div></div>
+      <div class="foot">
+        <div class="foot-l">
+          <button class="btn btn-accent" id="btnInsert">Insert Editable Vector Chart</button>
+          <button class="btn btn-ghost" id="btnSyncStyles">Sync Color Styles <span class="pro-pill">PRO</span></button>
+        </div>
+        <span style="font-size:11px;color:var(--forest);font-weight:600;" id="statusTxt">100% Native Vectors</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal" id="proModal" hidden>
+    <div class="m-card">
+      <h3>Unlock PlotPress Studio Pro ($29 One-Time)</h3>
+      <p>One lifetime key unlocks <strong>both PlotPress Web Studio &amp; PlotPress for Figma</strong>: removes corner mark, unlocks in-place data Re-Sync, and syncs all 6 publication palettes to Figma Local Paint Styles.</p>
+      <label class="fld"><span>Creem License Key</span><input type="text" id="inpKey" placeholder="Paste Creem license key..." /></label>
+      <div class="m-msg" id="mMsg"></div>
+      <div class="m-act">
+        <a class="btn btn-accent" href="https://www.creem.io/product/prod_4UiHzJjSA6nPug7ay5IAEQ" target="_blank" rel="noopener">Buy Pro ($29) ↗</a>
+        <button class="btn btn-ink" id="btnVerify">Activate</button>
+        <button class="btn btn-ghost" id="btnCloseM">Close</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/**
+ * PlotPress Core Statistics, Parsing & Nice-Numbers Axis Engine
+ * Pure zero-dependency ES module — shared 1:1 between PlotPress Web & PlotPress for Figma.
+ */
+function parseTabularText(rawText) {
+  const text = String(rawText || '').replace(/^\uFEFF/, '').trim();
+  if (!text) return { headers: [], rows: [] };
+
+  // Detect JSON array input
+  if (text.startsWith('[')) {
+    try {
+      const arr = JSON.parse(text);
+      if (Array.isArray(arr) && arr.length > 0 && typeof arr[0] === 'object') {
+        const headers = Object.keys(arr[0]);
+        const rows = arr.map((obj) => headers.map((h) => (obj[h] == null ? '' : String(obj[h]))));
+        return { headers, rows };
+      }
+    } catch {
+      // fall through to delimited parser
+    }
+  }
+
+  // Detect delimiter from first line
+  const firstNewline = text.indexOf('\n');
+  const firstLine = firstNewline >= 0 ? text.slice(0, firstNewline) : text;
+  const candidates = [',', '\t', ';', '|'];
+  let delimiter = ',';
+  let bestCount = -1;
+  for (const sep of candidates) {
+    let cnt = 0;
+    let inQ = false;
+    for (let i = 0; i < firstLine.length; i++) {
+      const ch = firstLine[i];
+      if (ch === '"') inQ = !inQ;
+      else if (ch === sep && !inQ) cnt++;
+    }
+    if (cnt > bestCount) {
+      bestCount = cnt;
+      delimiter = sep;
+    }
+  }
+
+  const parsedRows = [];
+  let row = [];
+  let field = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        field += ch;
+      }
+    } else if (ch === '"' && field.length === 0) {
+      inQuotes = true;
+    } else if (ch === delimiter) {
+      row.push(field.trim());
+      field = '';
+    } else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(field.trim());
+      if (row.some((cell) => cell.length > 0)) parsedRows.push(row);
+      row = [];
+      field = '';
+    } else {
+      field += ch;
+    }
+  }
+  row.push(field.trim());
+  if (row.some((cell) => cell.length > 0)) parsedRows.push(row);
+
+  if (parsedRows.length === 0) return { headers: [], rows: [] };
+  const headers = parsedRows[0];
+  const rows = parsedRows.slice(1);
+  return { headers, rows };
+}
+function toNumber(val) {
+  if (typeof val === 'number') return Number.isFinite(val) ? val : NaN;
+  const cleaned = String(val ?? '')
+    .trim()
+    .replace(/[$€£¥,%]/g, '')
+    .replace(/\s+/g, '');
+  if (!cleaned) return NaN;
+  const n = Number(cleaned);
+  return Number.isFinite(n) ? n : NaN;
+}
+
+/**
+ * Paul Heckbert's "Nice Numbers for Graph Labels" algorithm (Graphics Gems, 1990).
+ * Produces publication-clean human-readable axis ticks (1, 2, 2.5, 5 * 10^k).
+ */
+function niceScale(minVal, maxVal, maxTicks = 6, forceZero = false) {
+  let lo = Number.isFinite(minVal) ? minVal : 0;
+  let hi = Number.isFinite(maxVal) ? maxVal : 1;
+  if (forceZero) {
+    if (lo > 0) lo = 0;
+    if (hi < 0) hi = 0;
+  }
+  if (lo === hi) {
+    const pad = lo === 0 ? 1 : Math.abs(lo) * 0.2;
+    lo -= pad;
+    hi += pad;
+  }
+
+  const range = niceNum(hi - lo, false);
+  const tickSpacing = niceNum(range / Math.max(2, maxTicks - 1), true);
+  const niceMin = Math.floor(lo / tickSpacing) * tickSpacing;
+  const niceMax = Math.ceil(hi / tickSpacing) * tickSpacing;
+
+  const ticks = [];
+  const decimals = Math.max(0, -Math.floor(Math.log10(tickSpacing)));
+  const factor = Math.pow(10, Math.min(6, decimals + 2));
+
+  for (let v = niceMin; v <= niceMax + tickSpacing * 0.5; v += tickSpacing) {
+    const rounded = Math.round(v * factor) / factor;
+    if (rounded <= niceMax + tickSpacing * 0.01) {
+      ticks.push(Object.is(rounded, -0) ? 0 : rounded);
+    }
+  }
+
+  return { min: niceMin, max: niceMax, step: tickSpacing, ticks };
+}
+
+function niceNum(range, round) {
+  const exp = Math.floor(Math.log10(Math.max(range, 1e-12)));
+  const frac = range / Math.pow(10, exp);
+  let niceFrac;
+  if (round) {
+    if (frac < 1.5) niceFrac = 1;
+    else if (frac < 3) niceFrac = 2;
+    else if (frac < 7) niceFrac = 5;
+    else niceFrac = 10;
+  } else {
+    if (frac <= 1) niceFrac = 1;
+    else if (frac <= 2) niceFrac = 2;
+    else if (frac <= 5) niceFrac = 5;
+    else niceFrac = 10;
+  }
+  return niceFrac * Math.pow(10, exp);
+}
+
+/**
+ * Ordinary Least Squares (OLS) linear regression & descriptive statistics.
+ */
+function computeSeriesStats(values) {
+  const pts = [];
+  for (let i = 0; i < values.length; i++) {
+    const v = values[i];
+    if (Number.isFinite(v)) pts.push({ x: i, y: v });
+  }
+  const n = pts.length;
+  if (n === 0) {
+    return { count: 0, mean: 0, stdDev: 0, min: 0, max: 0, slope: 0, intercept: 0, r2: 0 };
+  }
+
+  let sumX = 0;
+  let sumY = 0;
+  let min = Infinity;
+  let max = -Infinity;
+  for (const p of pts) {
+    sumX += p.x;
+    sumY += p.y;
+    if (p.y < min) min = p.y;
+    if (p.y > max) max = p.y;
+  }
+  const meanX = sumX / n;
+  const meanY = sumY / n;
+
+  let ssXX = 0;
+  let ssYY = 0;
+  let ssXY = 0;
+  for (const p of pts) {
+    const dx = p.x - meanX;
+    const dy = p.y - meanY;
+    ssXX += dx * dx;
+    ssYY += dy * dy;
+    ssXY += dx * dy;
+  }
+
+  const stdDev = Math.sqrt(ssYY / n);
+  const slope = ssXX > 0 ? ssXY / ssXX : 0;
+  const intercept = meanY - slope * meanX;
+  const r2 = ssXX > 0 && ssYY > 0 ? (ssXY * ssXY) / (ssXX * ssYY) : 0;
+
+  return { count: n, mean: meanY, stdDev, min, max, slope, intercept, r2 };
+}
+function formatCompactNumber(val, prefix = '', suffix = '') {
+  if (!Number.isFinite(val)) return '';
+  const abs = Math.abs(val);
+  let body;
+  if (abs >= 1e9) body = (val / 1e9).toFixed(1).replace(/\.0$/, '') + 'B';
+  else if (abs >= 1e6) body = (val / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
+  else if (abs >= 1e4) body = (val / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
+  else if (Math.abs(val - Math.round(val)) < 1e-6) body = Math.round(val).toLocaleString('en-US');
+  else body = Number(val.toFixed(2)).toLocaleString('en-US');
+  return `${prefix}${body}${suffix}`;
+}
+
+/**
+ * Convert parsed table into structured chart dataset:
+ * Column 0 = category/label, Columns 1..K = numeric series.
+ */
+function buildChartDataset(headers, rows) {
+  if (!headers.length || !rows.length) {
+    return { categories: [], series: [] };
+  }
+  const categories = rows.map((r) => String(r[0] ?? ''));
+  const series = [];
+  for (let c = 1; c < headers.length; c++) {
+    const vals = rows.map((r) => toNumber(r[c]));
+    if (vals.some((v) => Number.isFinite(v))) {
+      series.push({
+        name: headers[c] || `Series ${c}`,
+        values: vals,
+        stats: computeSeriesStats(vals)
+      });
+    }
+  }
+  return { categories, series };
+}
+
+
+/**
+ * PlotPress Label Collision-Avoidance & Geometry Layout Solver
+ * Pure zero-dependency ES module — shared 1:1 between PlotPress Web & PlotPress for Figma.
+ */
+
+/**
+ * Iterative 1D vertical collision-avoidance solver for direct end-labels (line charts, slopegraphs).
+ * Preserves vertical ordering while guaranteeing at least `minGap` px separation within [minY, maxY].
+ * @param {Array<{id: string, targetY: number}>} items
+ * @param {number} minGap Minimum vertical center-to-center spacing in px
+ * @param {number} minY Top plot bound
+ * @param {number} maxY Bottom plot bound
+ * @returns {Array<{id: string, targetY: number, y: number}>}
+ */
+function solveVerticalCollisions(items, minGap = 18, minY = 0, maxY = 500) {
+  if (!items || items.length === 0) return [];
+  const sorted = items
+    .map((item, idx) => ({ ...item, _idx: idx, y: clamp(item.targetY, minY, maxY) }))
+    .sort((a, b) => a.targetY - b.targetY);
+
+  // If total required span exceeds available height, gracefully compress gap
+  const avail = Math.max(10, maxY - minY);
+  const effectiveGap = sorted.length > 1 ? Math.min(minGap, avail / (sorted.length - 1)) : minGap;
+
+  for (let iter = 0; iter < 60; iter++) {
+    let moved = false;
+    // Forward push-down pass
+    for (let i = 1; i < sorted.length; i++) {
+      const prev = sorted[i - 1];
+      const curr = sorted[i];
+      const diff = curr.y - prev.y;
+      if (diff < effectiveGap) {
+        const push = (effectiveGap - diff) * 0.52;
+        prev.y -= push;
+        curr.y += push;
+        moved = true;
+      }
+    }
+    // Gentle spring pull back toward true targetY (keeps leader lines short)
+    for (const item of sorted) {
+      item.y += (item.targetY - item.y) * 0.08;
+      item.y = clamp(item.y, minY, maxY);
+    }
+    // Hard boundary clamp pass
+    if (sorted[0].y < minY) sorted[0].y = minY;
+    for (let i = 1; i < sorted.length; i++) {
+      if (sorted[i].y < sorted[i - 1].y + effectiveGap) {
+        sorted[i].y = sorted[i - 1].y + effectiveGap;
+      }
+    }
+    if (sorted[sorted.length - 1].y > maxY) {
+      sorted[sorted.length - 1].y = maxY;
+      for (let i = sorted.length - 2; i >= 0; i--) {
+        if (sorted[i].y > sorted[i + 1].y - effectiveGap) {
+          sorted[i].y = sorted[i + 1].y - effectiveGap;
+        }
+      }
+    }
+    if (!moved) break;
+  }
+
+  return sorted.sort((a, b) => a._idx - b._idx);
+}
+
+/**
+ * Generates a smooth monotone cubic spline SVG path (Fritsch-Carlson) that never overshoots data extrema!
+ */
+function buildMonotonePath(points) {
+  if (!points || points.length === 0) return '';
+  if (points.length === 1) return `M ${f(points[0].x)} ${f(points[0].y)}`;
+  if (points.length === 2) {
+    return `M ${f(points[0].x)} ${f(points[0].y)} L ${f(points[1].x)} ${f(points[1].y)}`;
+  }
+
+  const n = points.length;
+  const dx = new Array(n - 1);
+  const dy = new Array(n - 1);
+  const slopes = new Array(n - 1);
+  for (let i = 0; i < n - 1; i++) {
+    dx[i] = points[i + 1].x - points[i].x;
+    dy[i] = points[i + 1].y - points[i].y;
+    slopes[i] = dx[i] !== 0 ? dy[i] / dx[i] : 0;
+  }
+
+  const tangents = new Array(n);
+  tangents[0] = slopes[0];
+  tangents[n - 1] = slopes[n - 2];
+  for (let i = 1; i < n - 1; i++) {
+    if (slopes[i - 1] * slopes[i] <= 0) {
+      tangents[i] = 0;
+    } else {
+      const common = dx[i - 1] + dx[i];
+      tangents[i] = (3 * common) / ((common + dx[i]) / slopes[i - 1] + (common + dx[i - 1]) / slopes[i]);
+    }
+  }
+
+  let d = `M ${f(points[0].x)} ${f(points[0].y)}`;
+  for (let i = 0; i < n - 1; i++) {
+    const p0 = points[i];
+    const p1 = points[i + 1];
+    const step = dx[i] / 3;
+    const cp1x = p0.x + step;
+    const cp1y = p0.y + tangents[i] * step;
+    const cp2x = p1.x - step;
+    const cp2y = p1.y - tangents[i + 1] * step;
+    d += ` C ${f(cp1x)} ${f(cp1y)}, ${f(cp2x)} ${f(cp2y)}, ${f(p1.x)} ${f(p1.y)}`;
+  }
+  return d;
+}
+function estimateTextWidth(str, fontSize = 12) {
+  let units = 0;
+  for (const ch of String(str || '')) {
+    units += ch.charCodeAt(0) > 255 ? 1.02 : 0.58;
+  }
+  return Math.ceil(units * fontSize);
+}
+
+function clamp(v, lo, hi) {
+  return Math.max(lo, Math.min(hi, v));
+}
+
+function f(n) {
+  return Number(n.toFixed(2));
+}
+
+
+/**
+ * PlotPress Publication-Grade Aesthetic Systems
+ * 6 studio-calibrated visual systems:
+ *  - FT / Economist Editorial
+ *  - Nature / Science Academic (Okabe-Ito colorblind-safe)
+ *  - Swiss International Grid
+ *  - Five-Color Guofeng v2.5 (墨韵 / 青绿 / 青瓷 — invariant Xuan paper + mineral pigments + Song woodblock frame + seal)
+ */
+const THEMES = {
+  guofeng_moyun: {
+    id: 'guofeng_moyun',
+    name: '五色观 · 墨韵',
+    shortName: '墨韵宣纸',
+    badge: 'GUOFENG v2.5',
+    isGuofeng: true,
+    bg: '#FBF9F4',
+    surface: '#F4F1EB',
+    ink: '#1A1C1A',
+    inkSoft: '#4A504C',
+    muted: '#7B807C',
+    grid: 'rgba(26, 28, 26, 0.09)',
+    axis: '#2E322F',
+    accent: '#823B2A',
+    seal: '#823B2A',
+    sealText: '墨谱',
+    series: ['#823B2A', '#2B463C', '#C2A066', '#789A90', '#5A4A42', '#3F5E6B'],
+    bandFill: 'rgba(194, 160, 102, 0.14)',
+    bandStroke: '#C2A066',
+    fontTitle: '"Noto Serif SC", "Songti SC", "STSong", Georgia, serif',
+    fontBody: '"PingFang SC", "Noto Sans SC", "Microsoft YaHei", -apple-system, sans-serif',
+    fontMono: '"JetBrains Mono", "SFMono-Regular", Consolas, monospace',
+    songFrame: true,
+    paperNoise: true,
+    topRuleColor: '#823B2A',
+    topRuleHeight: 0
+  },
+
+  guofeng_qinglv: {
+    id: 'guofeng_qinglv',
+    name: '五色观 · 青绿',
+    shortName: '千里青绿',
+    badge: 'GUOFENG v2.5',
+    isGuofeng: true,
+    bg: '#FBF9F4',
+    surface: '#F4F1EB',
+    ink: '#1A1C1A',
+    inkSoft: '#4A504C',
+    muted: '#78827E',
+    grid: 'rgba(47, 93, 115, 0.10)',
+    axis: '#2C3A3F',
+    accent: '#2F5D73',
+    seal: '#823B2A',
+    sealText: '青绿',
+    series: ['#2F5D73', '#4E8270', '#A57850', '#8FB0A4', '#823B2A', '#5C6F7B'],
+    bandFill: 'rgba(143, 176, 164, 0.16)',
+    bandStroke: '#4E8270',
+    fontTitle: '"Noto Serif SC", "Songti SC", "STSong", Georgia, serif',
+    fontBody: '"PingFang SC", "Noto Sans SC", "Microsoft YaHei", -apple-system, sans-serif',
+    fontMono: '"JetBrains Mono", "SFMono-Regular", Consolas, monospace',
+    songFrame: true,
+    paperNoise: true,
+    topRuleColor: '#2F5D73',
+    topRuleHeight: 0
+  },
+
+  guofeng_qingci: {
+    id: 'guofeng_qingci',
+    name: '五色观 · 青瓷',
+    shortName: '汝窑青瓷',
+    badge: 'GUOFENG v2.5',
+    isGuofeng: true,
+    bg: '#FBF9F4',
+    surface: '#F4F1EB',
+    ink: '#1A1C1A',
+    inkSoft: '#4A504C',
+    muted: '#7E8684',
+    grid: 'rgba(62, 106, 100, 0.10)',
+    axis: '#344240',
+    accent: '#3E6A64',
+    seal: '#823B2A',
+    sealText: '天青',
+    series: ['#3E6A64', '#6C86A0', '#B89A62', '#A9C0B9', '#823B2A', '#54686B'],
+    bandFill: 'rgba(169, 192, 185, 0.18)',
+    bandStroke: '#3E6A64',
+    fontTitle: '"Noto Serif SC", "Songti SC", "STSong", Georgia, serif',
+    fontBody: '"PingFang SC", "Noto Sans SC", "Microsoft YaHei", -apple-system, sans-serif',
+    fontMono: '"JetBrains Mono", "SFMono-Regular", Consolas, monospace',
+    songFrame: true,
+    paperNoise: true,
+    topRuleColor: '#3E6A64',
+    topRuleHeight: 0
+  },
+
+  ft_economist: {
+    id: 'ft_economist',
+    name: 'FT / Economist Editorial',
+    shortName: '财经杂志',
+    badge: 'EDITORIAL',
+    isGuofeng: false,
+    bg: '#FFF7EE',
+    surface: '#F7EBDD',
+    ink: '#1E1A17',
+    inkSoft: '#594F47',
+    muted: '#867A70',
+    grid: 'rgba(30, 26, 23, 0.10)',
+    axis: '#1E1A17',
+    accent: '#B71C2B',
+    seal: '#B71C2B',
+    sealText: '',
+    series: ['#B71C2B', '#0D5E82', '#D97706', '#2A7B6F', '#6B4C7A', '#4B5563'],
+    bandFill: 'rgba(13, 94, 130, 0.10)',
+    bandStroke: '#0D5E82',
+    fontTitle: 'Georgia, "Noto Serif SC", "Times New Roman", serif',
+    fontBody: '"Inter", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif',
+    fontMono: '"JetBrains Mono", Consolas, monospace',
+    songFrame: false,
+    paperNoise: false,
+    topRuleColor: '#B71C2B',
+    topRuleHeight: 4
+  },
+
+  nature_academic: {
+    id: 'nature_academic',
+    name: 'Nature / Science Journal',
+    shortName: '顶刊学术',
+    badge: 'ACADEMIC',
+    isGuofeng: false,
+    bg: '#FFFFFF',
+    surface: '#F8FAFC',
+    ink: '#0F172A',
+    inkSoft: '#334155',
+    muted: '#64748B',
+    grid: 'rgba(15, 23, 42, 0.08)',
+    axis: '#0F172A',
+    accent: '#0072B2',
+    seal: '#0072B2',
+    sealText: '',
+    // Okabe-Ito colorblind-safe publication palette
+    series: ['#0072B2', '#D55E00', '#009E73', '#CC79A7', '#E69F00', '#56B4E9'],
+    bandFill: 'rgba(0, 114, 178, 0.09)',
+    bandStroke: '#0072B2',
+    fontTitle: '"Helvetica Neue", Arial, "PingFang SC", sans-serif',
+    fontBody: '"Helvetica Neue", Arial, "PingFang SC", sans-serif',
+    fontMono: '"JetBrains Mono", Consolas, monospace',
+    songFrame: false,
+    paperNoise: false,
+    topRuleColor: '#0F172A',
+    topRuleHeight: 2
+  },
+
+  swiss_grid: {
+    id: 'swiss_grid',
+    name: 'Swiss International Grid',
+    shortName: '瑞士网格',
+    badge: 'SWISS',
+    isGuofeng: false,
+    bg: '#F4F4F0',
+    surface: '#EAEAE4',
+    ink: '#111111',
+    inkSoft: '#3F3F3C',
+    muted: '#73736E',
+    grid: 'rgba(17, 17, 17, 0.11)',
+    axis: '#111111',
+    accent: '#D92B2B',
+    seal: '#D92B2B',
+    sealText: '',
+    series: ['#D92B2B', '#111111', '#1D4ED8', '#047857', '#B45309', '#52525B'],
+    bandFill: 'rgba(217, 43, 43, 0.09)',
+    bandStroke: '#D92B2B',
+    fontTitle: '"Inter", "Helvetica Neue", "PingFang SC", sans-serif',
+    fontBody: '"Inter", "Helvetica Neue", "PingFang SC", sans-serif',
+    fontMono: '"JetBrains Mono", Consolas, monospace',
+    songFrame: false,
+    paperNoise: false,
+    topRuleColor: '#111111',
+    topRuleHeight: 6
+  }
+};
+const ASPECT_RATIOS = {
+  '16:9': { label: '16:9 Presentation', width: 1200, height: 675 },
+  '4:3':  { label: '4:3 Journal / Report', width: 1080, height: 810 },
+  '3:4':  { label: '3:4 Editorial Card', width: 900, height: 1200 },
+  '1:1':  { label: '1:1 Square', width: 1000, height: 1000 }
+};
+function getTheme(id) {
+  return THEMES[id] || THEMES.guofeng_moyun;
+}
+
+
+/**
+ * PlotPress Publication-Grade Vector SVG Scene Renderer
+ * Pure zero-dependency ES module — works in Browser & Node.js (and shares layout math with Figma Plugin).
+ */
+
+
+
+function esc(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function n2(v) {
+  return Number(v.toFixed(2));
+}
+function renderChartSvg(dataset, options = {}) {
+  const theme = getTheme(options.themeId || 'guofeng_moyun');
+  const ratio = ASPECT_RATIOS[options.aspectRatio || '16:9'] || ASPECT_RATIOS['16:9'];
+  const W = options.width || ratio.width;
+  const H = options.height || ratio.height;
+  const chartType = options.chartType || 'line_area';
+
+  const title = options.title || 'Quarterly Performance Trajectory';
+  const subtitle = options.subtitle || 'Indexed values with statistical reference band';
+  const kicker = options.kicker || (theme.isGuofeng ? '数据图谱 · 宣纸精印' : theme.badge);
+  const source = options.source || 'Source: Internal Dataset · PlotPress Local Engine';
+  const unitPrefix = options.unitPrefix || '';
+  const unitSuffix = options.unitSuffix || '';
+  const showRefBand = Boolean(options.showRefBand);
+  const showTrendline = Boolean(options.showTrendline);
+  const showDataLabels = options.showDataLabels !== false;
+  const sortBars = options.sortBars !== false;
+  const isPro = Boolean(options.isPro);
+  const customSeal = (options.sealText || theme.sealText || '墨谱').slice(0, 2);
+
+  const categories = dataset?.categories || [];
+  const series = dataset?.series || [];
+
+  const padX = Math.round(W * 0.068);
+  const padTop = theme.songFrame ? 68 : 62;
+  const padBottom = theme.songFrame ? 74 : 64;
+
+  const parts = [];
+  parts.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(title)}">`);
+
+  // ---- Defs: Xuan-paper fiber texture & primary series wash gradient ----
+  parts.push('<defs>');
+  if (theme.paperNoise) {
+    parts.push(`
+      <filter id="xuan-paper" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="3" stitchTiles="stitch" result="noise"/>
+        <feColorMatrix type="saturate" values="0" in="noise" result="mono"/>
+        <feComponentTransfer in="mono" result="soft">
+          <feFuncA type="linear" slope="0.042"/>
+        </feComponentTransfer>
+      </filter>`);
+  }
+  const c0 = theme.series[0];
+  parts.push(`
+    <linearGradient id="area-wash-0" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${c0}" stop-opacity="${theme.isGuofeng ? '0.18' : '0.16'}"/>
+      <stop offset="100%" stop-color="${c0}" stop-opacity="0.01"/>
+    </linearGradient>`);
+  parts.push('</defs>');
+
+  // ---- Canvas Background ----
+  parts.push(`<rect x="0" y="0" width="${W}" height="${H}" fill="${theme.bg}"/>`);
+  if (theme.paperNoise) {
+    parts.push(`<rect x="0" y="0" width="${W}" height="${H}" filter="url(#xuan-paper)" opacity="1"/>`);
+  }
+
+  // ---- Editorial Top Masthead Rule OR Song-Dynasty Double-Rule Frame ----
+  if (theme.songFrame) {
+    const m = 22;
+    const inner = m + 5;
+    parts.push(`<rect x="${m}" y="${m}" width="${W - m * 2}" height="${H - m * 2}" fill="none" stroke="${theme.ink}" stroke-opacity="0.32" stroke-width="1.5"/>`);
+    parts.push(`<rect x="${inner}" y="${inner}" width="${W - inner * 2}" height="${H - inner * 2}" fill="none" stroke="${theme.ink}" stroke-opacity="0.18" stroke-width="0.75"/>`);
+    // Subtle corner book-marks (书角线)
+    const cl = 14;
+    const corners = [
+      [inner, inner, 1, 1],
+      [W - inner, inner, -1, 1],
+      [inner, H - inner, 1, -1],
+      [W - inner, H - inner, -1, -1]
+    ];
+    for (const [cx, cy, dx, dy] of corners) {
+      parts.push(`<path d="M ${cx} ${cy + dy * cl} L ${cx} ${cy} L ${cx + dx * cl} ${cy}" fill="none" stroke="${theme.accent}" stroke-width="1.5" stroke-opacity="0.65"/>`);
+    }
+  } else if (theme.topRuleHeight > 0) {
+    parts.push(`<rect x="${padX}" y="28" width="${theme.id === 'ft_economist' ? 56 : W - padX * 2}" height="${theme.topRuleHeight}" fill="${theme.topRuleColor}"/>`);
+  }
+
+  // ---- Typography Header Block ----
+  let cursorY = padTop;
+  if (kicker) {
+    parts.push(`<text x="${padX}" y="${cursorY}" fill="${theme.accent}" font-family="${esc(theme.fontBody)}" font-size="13" font-weight="700" letter-spacing="1.8">${esc(kicker.toUpperCase())}</text>`);
+    cursorY += 34;
+  }
+  const titleSize = W >= 1100 ? 32 : 28;
+  parts.push(`<text x="${padX}" y="${cursorY}" fill="${theme.ink}" font-family="${esc(theme.fontTitle)}" font-size="${titleSize}" font-weight="700" letter-spacing="-0.3">${esc(title)}</text>`);
+  cursorY += 26;
+  if (subtitle) {
+    parts.push(`<text x="${padX}" y="${cursorY}" fill="${theme.inkSoft}" font-family="${esc(theme.fontBody)}" font-size="15.5">${esc(subtitle)}</text>`);
+    cursorY += 24;
+  }
+
+  // ---- Legend Row (for grouped_bar / dumbbell / multi-series when helpful) ----
+  const showTopLegend = series.length > 1 && (chartType === 'grouped_bar' || chartType === 'dumbbell');
+  if (showTopLegend) {
+    let lx = padX;
+    cursorY += 6;
+    for (let i = 0; i < series.length; i++) {
+      const lbl = series[i].name;
+      if (chartType === 'dumbbell') {
+        const col = i === 0 ? (theme.series[1] || theme.inkSoft) : theme.series[0];
+        const fill = i === 0 ? theme.bg : col;
+        parts.push(`<circle cx="${lx + 6}" cy="${cursorY - 4}" r="5.5" fill="${fill}" stroke="${col}" stroke-width="2.2"/>`);
+      } else {
+        const col = theme.series[i % theme.series.length];
+        parts.push(`<rect x="${lx}" y="${cursorY - 10}" width="12" height="12" rx="2" fill="${col}"/>`);
+      }
+      parts.push(`<text x="${lx + 18}" y="${cursorY}" fill="${theme.inkSoft}" font-family="${esc(theme.fontBody)}" font-size="13.5" font-weight="600">${esc(lbl)}</text>`);
+      lx += 34 + estimateTextWidth(lbl, 13.5);
+    }
+    cursorY += 20;
+  } else {
+    cursorY += 12;
+  }
+
+  // ---- Plot Area Bounding Box ----
+  const plotTop = cursorY + 8;
+  const plotBottom = H - padBottom - 26;
+  const plotBox = {
+    left: padX,
+    right: W - padX,
+    top: plotTop,
+    bottom: plotBottom,
+    width: W - padX * 2,
+    height: Math.max(120, plotBottom - plotTop)
+  };
+
+  if (categories.length === 0 || series.length === 0) {
+    parts.push(`<text x="${W / 2}" y="${(plotTop + plotBottom) / 2}" text-anchor="middle" fill="${theme.muted}" font-family="${esc(theme.fontBody)}" font-size="16">Paste CSV / TSV / JSON data to render chart</text>`);
+  } else {
+    switch (chartType) {
+      case 'dumbbell':
+        renderDumbbell(parts, categories, series, plotBox, theme, { unitPrefix, unitSuffix, showDataLabels });
+        break;
+      case 'ranked_bar':
+        renderRankedBar(parts, categories, series, plotBox, theme, { unitPrefix, unitSuffix, sortBars, showDataLabels });
+        break;
+      case 'grouped_bar':
+        renderGroupedBar(parts, categories, series, plotBox, theme, { unitPrefix, unitSuffix, showDataLabels });
+        break;
+      case 'slope':
+        renderSlopegraph(parts, categories, series, plotBox, theme, { unitPrefix, unitSuffix });
+        break;
+      case 'line_area':
+      default:
+        renderLineArea(parts, categories, series, plotBox, theme, {
+          unitPrefix,
+          unitSuffix,
+          showRefBand,
+          showTrendline,
+          showDataLabels
+        });
+        break;
+    }
+  }
+
+  // ---- Footer Rule, Source Credit, Watermark & Optional Guofeng Seal ----
+  const footY = H - (theme.songFrame ? 44 : 30);
+  parts.push(`<line x1="${padX}" y1="${footY - 18}" x2="${W - padX}" y2="${footY - 18}" stroke="${theme.grid}" stroke-width="1"/>`);
+  parts.push(`<text x="${padX}" y="${footY}" fill="${theme.muted}" font-family="${esc(theme.fontBody)}" font-size="12.5">${esc(source)}</text>`);
+
+  if (!isPro) {
+    const wmX = theme.isGuofeng ? W - padX - 46 : W - padX;
+    parts.push(`<text x="${wmX}" y="${footY}" text-anchor="end" fill="${theme.muted}" fill-opacity="0.78" font-family="${esc(theme.fontBody)}" font-size="11.5" font-weight="600">PlotPress Studio</text>`);
+  }
+
+  // Guofeng Handcrafted Vermilion Seal (朱文/白文小印)
+  if (theme.isGuofeng && customSeal) {
+    const sz = 30;
+    const sx = W - padX - sz;
+    const sy = footY - sz + 4;
+    parts.push(`<rect x="${sx}" y="${sy}" width="${sz}" height="${sz}" rx="3" fill="${theme.seal}" fill-opacity="0.92"/>`);
+    parts.push(`<rect x="${sx + 2.5}" y="${sy + 2.5}" width="${sz - 5}" height="${sz - 5}" rx="1.5" fill="none" stroke="${theme.bg}" stroke-width="0.9" stroke-opacity="0.7"/>`);
+    const ch1 = customSeal[0] || '';
+    const ch2 = customSeal[1] || '';
+    if (ch2) {
+      parts.push(`<text x="${sx + sz / 2}" y="${sy + 13.5}" text-anchor="middle" fill="${theme.bg}" font-family="${esc(theme.fontTitle)}" font-size="10.5" font-weight="700">${esc(ch1)}</text>`);
+      parts.push(`<text x="${sx + sz / 2}" y="${sy + 25}" text-anchor="middle" fill="${theme.bg}" font-family="${esc(theme.fontTitle)}" font-size="10.5" font-weight="700">${esc(ch2)}</text>`);
+    } else {
+      parts.push(`<text x="${sx + sz / 2}" y="${sy + 20}" text-anchor="middle" fill="${theme.bg}" font-family="${esc(theme.fontTitle)}" font-size="13" font-weight="700">${esc(ch1)}</text>`);
+    }
+  }
+
+  parts.push('</svg>');
+  return parts.join('\n');
+}
+
+/* ================= 1. LINE & AREA + REF BAND + OLS TRENDLINE ================= */
+function renderLineArea(parts, categories, series, box, theme, opts) {
+  let minVal = Infinity;
+  let maxVal = -Infinity;
+  for (const s of series) {
+    for (const v of s.values) {
+      if (Number.isFinite(v)) {
+        if (v < minVal) minVal = v;
+        if (v > maxVal) maxVal = v;
+      }
+    }
+  }
+  const scale = niceScale(minVal, maxVal, 6, false);
+
+  // Reserve space on left for Y-axis labels and on right for collision-free direct end labels
+  const yLabelMaxW = Math.max(...scale.ticks.map((t) => estimateTextWidth(formatCompactNumber(t, opts.unitPrefix, opts.unitSuffix), 12.5)), 38);
+  const endLabelMaxW = Math.min(
+    180,
+    Math.max(...series.map((s) => estimateTextWidth(`${s.name}  ${formatCompactNumber(lastFinite(s.values), opts.unitPrefix, opts.unitSuffix)}`, 12.5)), 92)
+  );
+
+  const pLeft = box.left + yLabelMaxW + 14;
+  const pRight = box.right - endLabelMaxW - 14;
+  const pTop = box.top + 8;
+  const pBottom = box.bottom - 26;
+  const pW = Math.max(80, pRight - pLeft);
+  const pH = Math.max(80, pBottom - pTop);
+
+  const yOf = (v) => pBottom - ((v - scale.min) / (scale.max - scale.min)) * pH;
+  const xOf = (i) => (categories.length <= 1 ? pLeft + pW / 2 : pLeft + (i / (categories.length - 1)) * pW);
+
+  // Horizontal gridlines & Y ticks
+  for (const t of scale.ticks) {
+    const y = n2(yOf(t));
+    const isZero = Math.abs(t) < 1e-9;
+    parts.push(`<line x1="${n2(pLeft)}" y1="${y}" x2="${n2(pRight)}" y2="${y}" stroke="${isZero ? theme.axis : theme.grid}" stroke-width="${isZero ? 1.2 : 1}" ${isZero ? '' : 'stroke-dasharray="3 3"'}/>`);
+    parts.push(`<text x="${n2(pLeft - 10)}" y="${n2(y + 4)}" text-anchor="end" fill="${theme.muted}" font-family="${esc(theme.fontMono)}" font-size="12">${esc(formatCompactNumber(t, opts.unitPrefix, opts.unitSuffix))}</text>`);
+  }
+
+  // Optional Mean +/- 1 Sigma Reference Band (on primary series)
+  const s0 = series[0];
+  if (opts.showRefBand && s0.stats.count >= 2) {
+    const hiBand = Math.min(scale.max, s0.stats.mean + s0.stats.stdDev);
+    const loBand = Math.max(scale.min, s0.stats.mean - s0.stats.stdDev);
+    const yHi = n2(yOf(hiBand));
+    const yLo = n2(yOf(loBand));
+    const yMean = n2(yOf(s0.stats.mean));
+    parts.push(`<rect x="${n2(pLeft)}" y="${yHi}" width="${n2(pW)}" height="${n2(Math.max(1, yLo - yHi))}" fill="${theme.bandFill}"/>`);
+    parts.push(`<line x1="${n2(pLeft)}" y1="${yMean}" x2="${n2(pRight)}" y2="${yMean}" stroke="${theme.bandStroke}" stroke-width="1.1" stroke-dasharray="5 4"/>`);
+    parts.push(`<text x="${n2(pLeft + 8)}" y="${n2(yHi + 15)}" fill="${theme.bandStroke}" font-family="${esc(theme.fontBody)}" font-size="11.5" font-weight="700">Mean ±1σ (${esc(formatCompactNumber(s0.stats.mean, opts.unitPrefix, opts.unitSuffix))})</text>`);
+  }
+
+  // Optional OLS Linear Regression Trendline (clipped cleanly to [scale.min, scale.max])
+  if (opts.showTrendline && s0.stats.count >= 2) {
+    let x0 = 0;
+    let x1 = categories.length - 1;
+    let y0 = s0.stats.intercept;
+    let y1 = s0.stats.intercept + s0.stats.slope * x1;
+    if (s0.stats.slope !== 0) {
+      if (y0 < scale.min) { x0 = (scale.min - s0.stats.intercept) / s0.stats.slope; y0 = scale.min; }
+      else if (y0 > scale.max) { x0 = (scale.max - s0.stats.intercept) / s0.stats.slope; y0 = scale.max; }
+      if (y1 < scale.min) { x1 = (scale.min - s0.stats.intercept) / s0.stats.slope; y1 = scale.min; }
+      else if (y1 > scale.max) { x1 = (scale.max - s0.stats.intercept) / s0.stats.slope; y1 = scale.max; }
+    }
+    x0 = Math.max(0, Math.min(categories.length - 1, x0));
+    x1 = Math.max(0, Math.min(categories.length - 1, x1));
+    parts.push(`<line x1="${n2(xOf(x0))}" y1="${n2(yOf(y0))}" x2="${n2(xOf(x1))}" y2="${n2(yOf(y1))}" stroke="${theme.ink}" stroke-opacity="0.55" stroke-width="1.6" stroke-dasharray="7 5"/>`);
+    const r2Text = `OLS Trend · R² = ${s0.stats.r2.toFixed(2)}`;
+    parts.push(`<text x="${n2(pRight - 6)}" y="${n2(pTop + 14)}" text-anchor="end" fill="${theme.inkSoft}" font-family="${esc(theme.fontMono)}" font-size="11.5" font-weight="700">${r2Text}</text>`);
+  }
+
+  // Plot series lines + primary soft area wash
+  const endLabels = [];
+  for (let sIdx = 0; sIdx < series.length; sIdx++) {
+    const s = series[sIdx];
+    const color = theme.series[sIdx % theme.series.length];
+    const pts = [];
+    for (let i = 0; i < categories.length; i++) {
+      if (Number.isFinite(s.values[i])) {
+        pts.push({ x: xOf(i), y: yOf(s.values[i]), val: s.values[i], idx: i });
+      }
+    }
+    if (pts.length === 0) continue;
+
+    const pathD = buildMonotonePath(pts);
+    if (sIdx === 0 && pts.length > 1) {
+      const first = pts[0];
+      const last = pts[pts.length - 1];
+      parts.push(`<path d="${pathD} L ${n2(last.x)} ${n2(pBottom)} L ${n2(first.x)} ${n2(pBottom)} Z" fill="url(#area-wash-0)"/>`);
+    }
+
+    parts.push(`<path d="${pathD}" fill="none" stroke="${color}" stroke-width="${sIdx === 0 ? 3 : 2.3}" stroke-linecap="round" stroke-linejoin="round"/>`);
+
+    // Subtle crisp nodes
+    for (let k = 0; k < pts.length; k++) {
+      const pt = pts[k];
+      const isLast = k === pts.length - 1;
+      if (pts.length <= 16 || isLast) {
+        parts.push(`<circle cx="${n2(pt.x)}" cy="${n2(pt.y)}" r="${isLast ? 4.5 : 3}" fill="${isLast ? color : theme.bg}" stroke="${color}" stroke-width="2"/>`);
+      }
+    }
+
+    const lastPt = pts[pts.length - 1];
+    endLabels.push({
+      id: `s-${sIdx}`,
+      targetY: lastPt.y,
+      color,
+      name: s.name,
+      valText: formatCompactNumber(lastPt.val, opts.unitPrefix, opts.unitSuffix),
+      anchorX: lastPt.x
+    });
+  }
+
+  // Collision-free direct end labels!
+  const placed = solveVerticalCollisions(endLabels, 20, pTop + 6, pBottom - 6);
+  for (const item of placed) {
+    const labelX = n2(pRight + 12);
+    if (Math.abs(item.y - item.targetY) > 3) {
+      parts.push(`<path d="M ${n2(item.anchorX + 5)} ${n2(item.targetY)} L ${n2(pRight + 7)} ${n2(item.y)}" fill="none" stroke="${item.color}" stroke-opacity="0.45" stroke-width="1"/>`);
+    }
+    parts.push(`<text x="${labelX}" y="${n2(item.y + 4)}" fill="${item.color}" font-family="${esc(theme.fontBody)}" font-size="13" font-weight="700">${esc(item.name)} <tspan font-family="${esc(theme.fontMono)}" font-weight="600">${esc(item.valText)}</tspan></text>`);
+  }
+
+  // X-axis baseline & smartly thinned ticks
+  parts.push(`<line x1="${n2(pLeft)}" y1="${n2(pBottom)}" x2="${n2(pRight)}" y2="${n2(pBottom)}" stroke="${theme.axis}" stroke-width="1.2"/>`);
+  const maxXLabels = Math.max(2, Math.floor(pW / 76));
+  const step = Math.max(1, Math.ceil(categories.length / maxXLabels));
+  for (let i = 0; i < categories.length; i++) {
+    if (i % step !== 0 && i !== categories.length - 1) continue;
+    const x = n2(xOf(i));
+    parts.push(`<line x1="${x}" y1="${n2(pBottom)}" x2="${x}" y2="${n2(pBottom + 5)}" stroke="${theme.axis}" stroke-width="1"/>`);
+    parts.push(`<text x="${x}" y="${n2(pBottom + 20)}" text-anchor="middle" fill="${theme.inkSoft}" font-family="${esc(theme.fontBody)}" font-size="12">${esc(categories[i])}</text>`);
+  }
+}
+
+/* ================= 2. DUMBBELL TRANSITION CHART ================= */
+function renderDumbbell(parts, categories, series, box, theme, opts) {
+  const sA = series[0];
+  const sB = series[1] || series[0];
+  const items = categories.map((cat, i) => ({
+    label: cat,
+    a: sA.values[i],
+    b: sB.values[i]
+  })).filter((d) => Number.isFinite(d.a) && Number.isFinite(d.b));
+
+  const allVals = items.flatMap((d) => [d.a, d.b]);
+  const scale = niceScale(Math.min(...allVals), Math.max(...allVals), 6, false);
+
+  const leftLabelW = Math.min(200, Math.max(...items.map((d) => estimateTextWidth(d.label, 13.5)), 80));
+  const pLeft = box.left + leftLabelW + 16;
+  const pRight = box.right - 88;
+  const pTop = box.top + 8;
+  const pBottom = box.bottom - 26;
+  const pW = Math.max(100, pRight - pLeft);
+  const rowStep = (pBottom - pTop) / Math.max(1, items.length);
+
+  const xOf = (v) => pLeft + ((v - scale.min) / (scale.max - scale.min)) * pW;
+
+  for (const t of scale.ticks) {
+    const x = n2(xOf(t));
+    parts.push(`<line x1="${x}" y1="${n2(pTop)}" x2="${x}" y2="${n2(pBottom)}" stroke="${theme.grid}" stroke-width="1" stroke-dasharray="3 3"/>`);
+    parts.push(`<text x="${x}" y="${n2(pBottom + 18)}" text-anchor="middle" fill="${theme.muted}" font-family="${esc(theme.fontMono)}" font-size="12">${esc(formatCompactNumber(t, opts.unitPrefix, opts.unitSuffix))}</text>`);
+  }
+
+  const colA = theme.series[1] || theme.inkSoft;
+  const colB = theme.series[0];
+
+  items.forEach((d, idx) => {
+    const cy = n2(pTop + rowStep * (idx + 0.5));
+    const xa = n2(xOf(d.a));
+    const xb = n2(xOf(d.b));
+    const positive = d.b >= d.a;
+    const lineCol = positive ? colB : theme.series[2] || colA;
+
+    if (idx % 2 === 1) {
+      parts.push(`<rect x="${n2(box.left)}" y="${n2(cy - rowStep * 0.45)}" width="${n2(box.width)}" height="${n2(rowStep * 0.9)}" fill="${theme.surface}" fill-opacity="0.55" rx="4"/>`);
+    }
+
+    parts.push(`<text x="${n2(pLeft - 14)}" y="${n2(cy + 4.5)}" text-anchor="end" fill="${theme.ink}" font-family="${esc(theme.fontBody)}" font-size="13.5" font-weight="600">${esc(d.label)}</text>`);
+    parts.push(`<line x1="${xa}" y1="${cy}" x2="${xb}" y2="${cy}" stroke="${lineCol}" stroke-width="3.2" stroke-linecap="round"/>`);
+    parts.push(`<circle cx="${xa}" cy="${cy}" r="6" fill="${theme.bg}" stroke="${colA}" stroke-width="2.5"/>`);
+    parts.push(`<circle cx="${xb}" cy="${cy}" r="6.8" fill="${colB}"/>`);
+
+    if (opts.showDataLabels) {
+      const diff = d.b - d.a;
+      const sign = diff >= 0 ? '+' : '';
+      const deltaStr = `${sign}${formatCompactNumber(diff, opts.unitPrefix, opts.unitSuffix)}`;
+      parts.push(`<text x="${n2(pRight + 14)}" y="${n2(cy + 4.5)}" fill="${lineCol}" font-family="${esc(theme.fontMono)}" font-size="13" font-weight="700">${esc(deltaStr)}</text>`);
+    }
+  });
+}
+
+/* ================= 3. RANKED HORIZONTAL BAR ================= */
+function renderRankedBar(parts, categories, series, box, theme, opts) {
+  const s = series[0];
+  let items = categories.map((label, i) => ({ label, val: s.values[i] })).filter((d) => Number.isFinite(d.val));
+  if (opts.sortBars) items = [...items].sort((a, b) => b.val - a.val);
+
+  const scale = niceScale(Math.min(0, ...items.map((d) => d.val)), Math.max(0, ...items.map((d) => d.val)), 6, true);
+  const leftLabelW = Math.min(220, Math.max(...items.map((d) => estimateTextWidth(d.label, 13.5)), 84));
+  const pLeft = box.left + leftLabelW + 16;
+  const pRight = box.right - 76;
+  const pTop = box.top + 6;
+  const pBottom = box.bottom - 24;
+  const pW = Math.max(100, pRight - pLeft);
+  const rowStep = (pBottom - pTop) / Math.max(1, items.length);
+  const barH = Math.min(30, Math.max(12, rowStep * 0.62));
+  const xOf = (v) => pLeft + ((v - scale.min) / (scale.max - scale.min)) * pW;
+  const zeroX = n2(xOf(0));
+
+  for (const t of scale.ticks) {
+    const x = n2(xOf(t));
+    const isZero = Math.abs(t) < 1e-9;
+    parts.push(`<line x1="${x}" y1="${n2(pTop)}" x2="${x}" y2="${n2(pBottom)}" stroke="${isZero ? theme.axis : theme.grid}" stroke-width="${isZero ? 1.3 : 1}" ${isZero ? '' : 'stroke-dasharray="3 3"'}/>`);
+    parts.push(`<text x="${x}" y="${n2(pBottom + 18)}" text-anchor="middle" fill="${theme.muted}" font-family="${esc(theme.fontMono)}" font-size="12">${esc(formatCompactNumber(t, opts.unitPrefix, opts.unitSuffix))}</text>`);
+  }
+
+  items.forEach((d, idx) => {
+    const cy = pTop + rowStep * (idx + 0.5);
+    const xVal = xOf(d.val);
+    const bx = n2(Math.min(zeroX, xVal));
+    const bw = n2(Math.max(2, Math.abs(xVal - zeroX)));
+    const fill = idx === 0 ? theme.series[0] : (theme.series[1] || theme.series[0]);
+    const opacity = idx === 0 ? '1' : '0.82';
+
+    parts.push(`<text x="${n2(pLeft - 14)}" y="${n2(cy + 4.5)}" text-anchor="end" fill="${idx === 0 ? theme.ink : theme.inkSoft}" font-family="${esc(theme.fontBody)}" font-size="13.5" font-weight="${idx === 0 ? '700' : '500'}">${esc(d.label)}</text>`);
+    parts.push(`<rect x="${bx}" y="${n2(cy - barH / 2)}" width="${bw}" height="${n2(barH)}" rx="3" fill="${fill}" fill-opacity="${opacity}"/>`);
+    if (opts.showDataLabels) {
+      parts.push(`<text x="${n2(bx + bw + 8)}" y="${n2(cy + 4.5)}" fill="${idx === 0 ? theme.series[0] : theme.ink}" font-family="${esc(theme.fontMono)}" font-size="12.5" font-weight="700">${esc(formatCompactNumber(d.val, opts.unitPrefix, opts.unitSuffix))}</text>`);
+    }
+  });
+}
+
+/* ================= 4. GROUPED VERTICAL BAR ================= */
+function renderGroupedBar(parts, categories, series, box, theme, opts) {
+  const allVals = series.flatMap((s) => s.values.filter(Number.isFinite));
+  const scale = niceScale(Math.min(0, ...allVals), Math.max(0, ...allVals), 6, true);
+  const yLabelW = Math.max(...scale.ticks.map((t) => estimateTextWidth(formatCompactNumber(t, opts.unitPrefix, opts.unitSuffix), 12)), 40);
+
+  const pLeft = box.left + yLabelW + 12;
+  const pRight = box.right;
+  const pTop = box.top + 10;
+  const pBottom = box.bottom - 26;
+  const pW = Math.max(100, pRight - pLeft);
+  const pH = Math.max(80, pBottom - pTop);
+  const yOf = (v) => pBottom - ((v - scale.min) / (scale.max - scale.min)) * pH;
+  const zeroY = n2(yOf(0));
+
+  for (const t of scale.ticks) {
+    const y = n2(yOf(t));
+    const isZero = Math.abs(t) < 1e-9;
+    parts.push(`<line x1="${n2(pLeft)}" y1="${y}" x2="${n2(pRight)}" y2="${y}" stroke="${isZero ? theme.axis : theme.grid}" stroke-width="${isZero ? 1.3 : 1}" ${isZero ? '' : 'stroke-dasharray="3 3"'}/>`);
+    parts.push(`<text x="${n2(pLeft - 10)}" y="${n2(y + 4)}" text-anchor="end" fill="${theme.muted}" font-family="${esc(theme.fontMono)}" font-size="12">${esc(formatCompactNumber(t, opts.unitPrefix, opts.unitSuffix))}</text>`);
+  }
+
+  const groupW = pW / Math.max(1, categories.length);
+  const innerW = groupW * 0.72;
+  const barGap = 4;
+  const barW = Math.max(6, (innerW - barGap * (series.length - 1)) / series.length);
+
+  categories.forEach((cat, cIdx) => {
+    const gx = pLeft + cIdx * groupW + (groupW - innerW) / 2;
+    series.forEach((s, sIdx) => {
+      const val = s.values[cIdx];
+      if (!Number.isFinite(val)) return;
+      const yv = yOf(val);
+      const top = n2(Math.min(zeroY, yv));
+      const h = n2(Math.max(2, Math.abs(yv - zeroY)));
+      const bx = n2(gx + sIdx * (barW + barGap));
+      const color = theme.series[sIdx % theme.series.length];
+      parts.push(`<rect x="${bx}" y="${top}" width="${n2(barW)}" height="${h}" rx="2.5" fill="${color}"/>`);
+      if (opts.showDataLabels && categories.length * series.length <= 24) {
+        parts.push(`<text x="${n2(bx + barW / 2)}" y="${n2(top - 6)}" text-anchor="middle" fill="${theme.inkSoft}" font-family="${esc(theme.fontMono)}" font-size="11" font-weight="600">${esc(formatCompactNumber(val, opts.unitPrefix, opts.unitSuffix))}</text>`);
+      }
+    });
+    parts.push(`<text x="${n2(pLeft + (cIdx + 0.5) * groupW)}" y="${n2(pBottom + 20)}" text-anchor="middle" fill="${theme.inkSoft}" font-family="${esc(theme.fontBody)}" font-size="12.5" font-weight="600">${esc(cat)}</text>`);
+  });
+}
+
+/* ================= 5. EDITORIAL TWO-PERIOD SLOPEGRAPH ================= */
+function renderSlopegraph(parts, categories, series, box, theme, opts) {
+  const sL = series[0];
+  const sR = series[series.length - 1];
+  const items = categories.map((label, i) => ({
+    label,
+    vL: sL.values[i],
+    vR: sR.values[i]
+  })).filter((d) => Number.isFinite(d.vL) && Number.isFinite(d.vR));
+
+  const allVals = items.flatMap((d) => [d.vL, d.vR]);
+  const scale = niceScale(Math.min(...allVals), Math.max(...allVals), 5, false);
+
+  const sideW = Math.min(240, Math.max(150, box.width * 0.28));
+  const xL = n2(box.left + sideW);
+  const xR = n2(box.right - sideW);
+  const pTop = box.top + 28;
+  const pBottom = box.bottom - 14;
+  const yOf = (v) => pBottom - ((v - scale.min) / (scale.max - scale.min)) * (pBottom - pTop);
+
+  // Column axis spines & period headers
+  parts.push(`<line x1="${xL}" y1="${n2(pTop - 8)}" x2="${xL}" y2="${n2(pBottom + 8)}" stroke="${theme.axis}" stroke-width="1.3" stroke-opacity="0.45"/>`);
+  parts.push(`<line x1="${xR}" y1="${n2(pTop - 8)}" x2="${xR}" y2="${n2(pBottom + 8)}" stroke="${theme.axis}" stroke-width="1.3" stroke-opacity="0.45"/>`);
+  parts.push(`<text x="${xL}" y="${n2(pTop - 16)}" text-anchor="middle" fill="${theme.ink}" font-family="${esc(theme.fontBody)}" font-size="14" font-weight="700">${esc(sL.name)}</text>`);
+  parts.push(`<text x="${xR}" y="${n2(pTop - 16)}" text-anchor="middle" fill="${theme.ink}" font-family="${esc(theme.fontBody)}" font-size="14" font-weight="700">${esc(sR.name)}</text>`);
+
+  // Find steepest positive mover to highlight in accent
+  let topIdx = 0;
+  let topGain = -Infinity;
+  items.forEach((d, i) => {
+    if (d.vR - d.vL > topGain) { topGain = d.vR - d.vL; topIdx = i; }
+  });
+
+  const leftItems = items.map((d, i) => ({ id: `l-${i}`, targetY: yOf(d.vL), idx: i }));
+  const rightItems = items.map((d, i) => ({ id: `r-${i}`, targetY: yOf(d.vR), idx: i }));
+  const placedL = solveVerticalCollisions(leftItems, 20, pTop, pBottom);
+  const placedR = solveVerticalCollisions(rightItems, 20, pTop, pBottom);
+
+  items.forEach((d, i) => {
+    const isTop = i === topIdx;
+    const color = isTop ? theme.series[0] : theme.series[(i % (theme.series.length - 1)) + 1];
+    const yL = n2(yOf(d.vL));
+    const yR = n2(yOf(d.vR));
+    parts.push(`<line x1="${xL}" y1="${yL}" x2="${xR}" y2="${yR}" stroke="${color}" stroke-width="${isTop ? 3.2 : 2}" stroke-opacity="${isTop ? 1 : 0.78}"/>`);
+    parts.push(`<circle cx="${xL}" cy="${yL}" r="${isTop ? 5 : 3.8}" fill="${color}"/>`);
+    parts.push(`<circle cx="${xR}" cy="${yR}" r="${isTop ? 5 : 3.8}" fill="${color}"/>`);
+
+    const ly = n2(placedL[i].y);
+    const ry = n2(placedR[i].y);
+    const lVal = formatCompactNumber(d.vL, opts.unitPrefix, opts.unitSuffix);
+    const rVal = formatCompactNumber(d.vR, opts.unitPrefix, opts.unitSuffix);
+    parts.push(`<text x="${n2(xL - 12)}" y="${n2(ly + 4)}" text-anchor="end" fill="${isTop ? color : theme.inkSoft}" font-family="${esc(theme.fontBody)}" font-size="13" font-weight="${isTop ? '700' : '600'}">${esc(d.label)} <tspan font-family="${esc(theme.fontMono)}">${esc(lVal)}</tspan></text>`);
+    parts.push(`<text x="${n2(xR + 12)}" y="${n2(ry + 4)}" text-anchor="start" fill="${isTop ? color : theme.inkSoft}" font-family="${esc(theme.fontBody)}" font-size="13" font-weight="${isTop ? '700' : '600'}"><tspan font-family="${esc(theme.fontMono)}">${esc(rVal)}</tspan> ${esc(d.label)}</text>`);
+  });
+}
+
+function lastFinite(arr) {
+  for (let i = arr.length - 1; i >= 0; i--) {
+    if (Number.isFinite(arr[i])) return arr[i];
+  }
+  return NaN;
+}
+
+
+/**
+ * PlotPress Studio Curated Editorial Datasets (5 Showcase Presets)
+ */
+const PRESETS = {
+  guofeng_ai_cost: {
+    label: '宣纸墨韵 · 算力成本演进',
+    chartType: 'line_area',
+    themeId: 'guofeng_moyun',
+    aspectRatio: '16:9',
+    kicker: '五色观 · 产业刻度',
+    title: '大模型百万 Token 推理成本三年演进',
+    subtitle: '2024 Q1 – 2026 Q4 主流闭源与开源模型单位推理成本对比（美元）',
+    source: '数据口径：公开 API 定价加权指数 · 墨谱 PlotPress 离线精制',
+    unitPrefix: '$',
+    unitSuffix: '',
+    sealText: '墨谱',
+    showRefBand: true,
+    showTrendline: true,
+    csv: `Quarter,Flagship API,Fast Tier,Open Weights
+2024 Q1,15.0,3.2,1.8
+2024 Q2,10.5,2.4,1.2
+2024 Q3,7.2,1.6,0.85
+2024 Q4,5.0,1.1,0.55
+2025 Q1,3.6,0.75,0.38
+2025 Q2,2.8,0.52,0.26
+2025 Q3,2.1,0.38,0.19
+2025 Q4,1.6,0.28,0.14
+2026 Q1,1.25,0.22,0.11
+2026 Q2,0.95,0.18,0.09`
+  },
+
+  ft_dumbbell: {
+    label: 'FT Editorial · Dumbbell Leap',
+    chartType: 'dumbbell',
+    themeId: 'ft_economist',
+    aspectRatio: '16:9',
+    kicker: 'MARKET BENCHMARK',
+    title: 'Direct-to-Store Conversion Lift After Localization',
+    subtitle: 'Checkout conversion rate (%) before vs. after 9-locale store optimization',
+    source: 'Source: Crismon Studio Product Telemetry · PlotPress Engine',
+    unitPrefix: '',
+    unitSuffix: '%',
+    sealText: '',
+    showRefBand: false,
+    showTrendline: false,
+    csv: `Channel,Before,After
+Chrome Web Store,2.1,5.4
+Microsoft Edge Add-ons,1.8,4.6
+Firefox AMO,1.4,3.9
+VS Code Marketplace,2.6,6.1
+Apify Store PPE,3.2,8.4
+Microsoft Store Win32,1.9,5.1`
+  },
+
+  nature_ranked: {
+    label: 'Nature Academic · Ranked Bar',
+    chartType: 'ranked_bar',
+    themeId: 'nature_academic',
+    aspectRatio: '4:3',
+    kicker: 'BENCHMARK · FIGURE 2',
+    title: 'Token Reduction Across HTML-to-Markdown Extractors',
+    subtitle: 'Mean LLM token savings (%) across 500 technical documentation pages',
+    source: 'Source: Reproducible Benchmark Suite (n = 500 docs) · Okabe-Ito Palette',
+    unitPrefix: '',
+    unitSuffix: '%',
+    sealText: '',
+    showRefBand: false,
+    showTrendline: false,
+    csv: `Extractor,Token Savings
+Cheerio Structural Stripper,78.4
+Readability + Turndown,64.2
+Playwright Full DOM,51.8
+Basic Regex Cleaner,42.5
+Raw InnerText Dump,29.1`
+  },
+
+  swiss_slope: {
+    label: 'Swiss Grid · Slopegraph Shift',
+    chartType: 'slope',
+    themeId: 'swiss_grid',
+    aspectRatio: '4:3',
+    kicker: 'ECOSYSTEM SHARE',
+    title: 'Developer Distribution Channel Share, 2024 vs 2026',
+    subtitle: 'Percentage of solo-developer revenue by acquisition marketplace',
+    source: 'Source: Indie Software Distribution Survey 2026',
+    unitPrefix: '',
+    unitSuffix: '%',
+    sealText: '',
+    showRefBand: false,
+    showTrendline: false,
+    csv: `Channel,2024,2026
+AI Agent & API Stores,9,27
+IDE & Editor Plugins,18,24
+Browser Extensions,24,21
+Standalone Cold SaaS,36,15
+Desktop App Stores,13,13`
+  },
+
+  qinglv_grouped: {
+    label: '千里青绿 · 季度分组对比',
+    chartType: 'grouped_bar',
+    themeId: 'guofeng_qinglv',
+    aspectRatio: '16:9',
+    kicker: '五色观 · 千里青绿',
+    title: '多平台被动收入季度结构对比',
+    subtitle: '2026 年 Q1–Q4 各分销渠道净结算收入（美元）',
+    source: '口径：扣除平台抽成后净入账 · 五色观青绿矿彩',
+    unitPrefix: '$',
+    unitSuffix: '',
+    sealText: '青绿',
+    showRefBand: false,
+    showTrendline: false,
+    csv: `Quarter,Apify PPE,Creem Kits,Store Pro
+Q1,420,680,310
+Q2,890,1120,640
+Q3,1540,1480,1020
+Q4,2380,1960,1580`
+  }
+};
+
+
+const VERIFY_URL = 'https://citeready.crismon.studio/api/license/verify';
+const state = {
+  presetKey: 'guofeng_ai_cost',
+  themeId: 'guofeng_moyun',
+  chartType: 'line_area',
+  aspectRatio: '16:9',
+  kicker: '', title: '', subtitle: '', source: '',
+  unitPrefix: '', unitSuffix: '', sealText: '墨谱',
+  showRefBand: true, showTrendline: true, showDataLabels: true, sortBars: true,
+  rawData: '', isPro: false, selectedNodeId: null, lastSvg: ''
+};
+const $ = (id) => document.getElementById(id);
+
+function renderPresets() {
+  const host = $('presets');
+  host.innerHTML = '';
+  for (const [k, p] of Object.entries(PRESETS)) {
+    const b = document.createElement('button');
+    b.className = 'p-chip';
+    b.dataset.k = k;
+    b.textContent = p.label.split('·')[0].trim();
+    b.onclick = () => applyPreset(k);
+    host.appendChild(b);
+  }
+}
+
+function renderThemes() {
+  const host = $('themes');
+  host.innerHTML = '';
+  for (const t of Object.values(THEMES)) {
+    const b = document.createElement('button');
+    b.className = 't-btn';
+    b.dataset.id = t.id;
+    const sws = [t.bg, t.series[0], t.series[1], t.series[2]].map((c) => '<span class="sw" style="background:' + c + '"></span>').join('');
+    b.innerHTML = '<div class="sws">' + sws + '</div><div class="tl">' + t.shortName + '</div>';
+    b.onclick = () => { state.themeId = t.id; if (t.isGuofeng && t.sealText) { state.sealText = t.sealText; $('inpSeal').value = t.sealText; } syncBtns(); draw(); };
+    host.appendChild(b);
+  }
+}
+
+function applyPreset(k) {
+  const p = PRESETS[k];
+  if (!p) return;
+  Object.assign(state, {
+    presetKey: k, themeId: p.themeId, chartType: p.chartType, aspectRatio: p.aspectRatio,
+    kicker: p.kicker, title: p.title, subtitle: p.subtitle, source: p.source,
+    unitPrefix: p.unitPrefix, unitSuffix: p.unitSuffix, sealText: p.sealText || '墨谱',
+    showRefBand: p.showRefBand, showTrendline: p.showTrendline, rawData: p.csv
+  });
+  syncInputs(); syncBtns(); draw();
+}
+
+function syncInputs() {
+  $('selRatio').value = state.aspectRatio;
+  $('inpSeal').value = state.sealText;
+  $('inpTitle').value = state.title;
+  $('inpSub').value = state.subtitle;
+  $('inpPre').value = state.unitPrefix;
+  $('inpSuf').value = state.unitSuffix;
+  $('inpSrc').value = state.source;
+  $('txtCsv').value = state.rawData;
+  $('chkBand').checked = state.showRefBand;
+  $('chkTrend').checked = state.showTrendline;
+  $('chkLbl').checked = state.showDataLabels;
+  $('chkSort').checked = state.sortBars;
+}
+
+function syncBtns() {
+  document.querySelectorAll('.p-chip').forEach((b) => b.classList.toggle('active', b.dataset.k === state.presetKey));
+  document.querySelectorAll('.t-btn').forEach((b) => b.classList.toggle('active', b.dataset.id === state.themeId));
+  document.querySelectorAll('.ct-btn').forEach((b) => b.classList.toggle('active', b.dataset.t === state.chartType));
+}
+
+function draw() {
+  const parsed = parseTabularText(state.rawData);
+  const ds = buildChartDataset(parsed.headers, parsed.rows);
+  state.lastSvg = renderChartSvg(ds, state);
+  $('svgHost').innerHTML = state.lastSvg;
+}
+
+function exportSpec() {
+  return {
+    themeId: state.themeId, chartType: state.chartType, aspectRatio: state.aspectRatio,
+    kicker: state.kicker, title: state.title, subtitle: state.subtitle, source: state.source,
+    unitPrefix: state.unitPrefix, unitSuffix: state.unitSuffix, sealText: state.sealText,
+    showRefBand: state.showRefBand, showTrendline: state.showTrendline,
+    showDataLabels: state.showDataLabels, sortBars: state.sortBars, rawData: state.rawData
+  };
+}
+
+function updateProUi() {
+  if (state.isPro) {
+    $('btnProModal').textContent = '★ Pro Active';
+    document.querySelectorAll('.pro-pill').forEach((p) => { p.style.display = 'none'; });
+  }
+}
+
+document.querySelectorAll('.ct-btn').forEach((b) => {
+  b.onclick = () => { state.chartType = b.dataset.t; syncBtns(); draw(); };
+});
+[['selRatio','aspectRatio',0],['inpSeal','sealText',0],['inpTitle','title',0],['inpSub','subtitle',0],['inpPre','unitPrefix',0],['inpSuf','unitSuffix',0],['inpSrc','source',0],['txtCsv','rawData',0],['chkBand','showRefBand',1],['chkTrend','showTrendline',1],['chkLbl','showDataLabels',1],['chkSort','sortBars',1]]
+  .forEach(([id, key, isB]) => {
+    $(id).addEventListener(isB ? 'change' : 'input', (e) => { state[key] = isB ? e.target.checked : e.target.value; draw(); });
+  });
+
+$('btnInsert').onclick = () => {
+  parent.postMessage({ pluginMessage: { type: 'INSERT_CHART', svg: state.lastSvg, title: state.title, spec: exportSpec() } }, '*');
+};
+
+$('btnUpdateInPlace').onclick = () => {
+  if (!state.isPro) { $('proModal').hidden = false; return; }
+  parent.postMessage({ pluginMessage: { type: 'UPDATE_CHART', targetNodeId: state.selectedNodeId, svg: state.lastSvg, title: state.title, spec: exportSpec() } }, '*');
+};
+
+$('btnSyncStyles').onclick = () => {
+  if (!state.isPro) { $('proModal').hidden = false; return; }
+  const t = getTheme(state.themeId);
+  const swatches = [
+    { name: 'Background', hex: t.bg },
+    { name: 'Surface', hex: t.surface },
+    { name: 'Ink', hex: t.ink },
+    { name: 'Accent', hex: t.accent },
+    ...t.series.slice(0, 4).map((hex, i) => ({ name: 'Series ' + (i + 1), hex }))
+  ];
+  parent.postMessage({ pluginMessage: { type: 'SYNC_STYLES', themeName: t.shortName, swatches } }, '*');
+};
+
+$('btnProModal').onclick = () => { $('proModal').hidden = false; };
+$('btnCloseM').onclick = () => { $('proModal').hidden = true; };
+$('btnVerify').onclick = async () => {
+  const key = $('inpKey').value.trim();
+  if (key.length < 8) { $('mMsg').textContent = 'Enter a valid Creem license key.'; return; }
+  $('mMsg').textContent = 'Verifying...';
+  try {
+    const r = await fetch(VERIFY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, instanceName: 'plotpress-figma', product: 'plotpress' }) });
+    const d = await r.json();
+    if (d.valid || d.status === 'active') {
+      state.isPro = true; updateProUi(); draw();
+      parent.postMessage({ pluginMessage: { type: 'SAVE_LICENSE', key } }, '*');
+      $('mMsg').textContent = 'Activated!';
+      setTimeout(() => { $('proModal').hidden = true; }, 700);
+    } else {
+      $('mMsg').textContent = d.error || 'Invalid license key.';
+    }
+  } catch (err) {
+    $('mMsg').textContent = 'Network error: ' + err.message;
+  }
+};
+
+window.onmessage = (event) => {
+  const msg = event.data && event.data.pluginMessage;
+  if (!msg) return;
+  if (msg.type === 'INIT_STATE') {
+    state.isPro = Boolean(msg.isPro);
+    if (msg.licenseKey) $('inpKey').value = msg.licenseKey;
+    updateProUi();
+    handleSelectionSpec(msg.selectedSpec);
+    draw();
+  } else if (msg.type === 'SELECTION_SPEC') {
+    handleSelectionSpec(msg.selectedSpec);
+  }
+};
+
+function handleSelectionSpec(sel) {
+  if (sel && sel.spec) {
+    state.selectedNodeId = sel.nodeId;
+    Object.assign(state, sel.spec);
+    syncInputs(); syncBtns(); draw();
+    $('resyncLabel').textContent = 'Selected "' + sel.nodeName + '" — edit & click Update In Place';
+    $('resyncBanner').hidden = false;
+  } else {
+    state.selectedNodeId = null;
+    $('resyncBanner').hidden = true;
+  }
+}
+
+renderPresets(); renderThemes(); applyPreset('guofeng_ai_cost');
+</script>
+</body>
+</html>
